@@ -1,0 +1,13 @@
+{
+  "buildCommand": "next build",
+  "devCommand": "next dev",
+  "installCommand": "npm install",
+  "framework": "nextjs",
+  "env": {
+    "DEMO_REPLAY": "true",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11434",
+    "OLLAMA_MODEL": "qwen2.5:7b",
+    "DEMO_TIME_SCALE": "1",
+    "TELEPHONY_ENABLED": "false"
+  }
+}

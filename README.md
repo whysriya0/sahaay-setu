@@ -58,8 +58,9 @@ graph TD
 
 ## Try It
 
-- **Live Demo Link:** `[ADD BEFORE SUBMISSION]`
-- **Walkthrough Video:** `[ADD BEFORE SUBMISSION]`
+- **Live Demo Link:** https://sahaay-setu.vercel.app
+- **Mock Demo (no Ollama needed):** https://sahaay-setu.vercel.app/live?demo=mock
+- **Walkthrough Video:** `[ADD VIDEO LINK HERE]`
 
 ---
 

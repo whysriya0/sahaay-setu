@@ -87,9 +87,9 @@ export default function Navbar() {
           justifyContent: 'center',
           gap: 8,
         }}>
-          <span>⚠️ Live backend offline — watch the demo video:</span>
-          <a href="https://example.com/demo-video-placeholder" target="_blank" rel="noopener noreferrer" style={{ color: 'white', textDecoration: 'underline', fontWeight: 700 }}>
-            [Demo Video Link Placeholder]
+          <span>⚠️ Live backend offline — use mock demo:</span>
+          <a href="https://sahaay-setu.vercel.app/live?demo=mock" target="_blank" rel="noopener noreferrer" style={{ color: 'white', textDecoration: 'underline', fontWeight: 700 }}>
+            sahaay-setu.vercel.app/live?demo=mock
           </a>
         </div>
       )}

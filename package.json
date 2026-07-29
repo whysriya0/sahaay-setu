@@ -10,13 +10,12 @@
     "simulate": "npx tsx scripts/simulate-case.ts",
     "simulate:voice": "npx tsx scripts/simulate-case.ts --voice",
     "tunnel": "npx tsx scripts/start-tunnel.ts"
-
   },
   "dependencies": {
     "better-sqlite3": "^11.1.2",
     "framer-motion": "^11.11.0",
     "lucide-react": "^0.400.0",
-    "next": "15.0.3",
+    "next": "^16.2.12",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zod": "^3.23.8"
