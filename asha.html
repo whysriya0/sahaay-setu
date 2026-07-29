@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASHA Case Board — Sahaay-Setu</title>
+  <meta name="description" content="ASHA health worker dashboard showing live case cards with urgency levels, agent verification status, and PHC routing for Ward 12, Muzaffarpur." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    /* Dashboard-specific overrides */
+    .dash-layout { padding-top: var(--sp-5); }
+
+    /* Hover state for case cards */
+    .case-card:hover { background: rgba(26,46,34,.01); }
+    .case-card.expanded .case-header {
+      background: var(--primary-light);
+    }
+
+    /* Chevron for expand indicator */
+    .chevron {
+      display: inline-flex; align-items: center;
+      transition: transform 0.2s;
+      color: var(--ink-40); flex-shrink: 0;
+    }
+    .case-card.expanded .chevron { transform: rotate(180deg); }
+
+    /* PHC label in expand */
+    .phc-label {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-mono); font-size: .8rem;
+      color: var(--primary);
+    }
+    .phc-dist {
+      font-family: var(--font-mono); font-size: .7rem;
+      color: var(--ink-40);
+    }
+
+    /* Flagged case red accent on header hover */
+    .case-card.urgency-urgent.expanded .case-header { background: rgba(192,57,43,.04); }
+
+    /* Case count badge */
+    .count-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%;
+      font-family: var(--font-mono); font-size: .68rem; font-weight: 500;
+      background: var(--ink-12); color: var(--ink-60);
+      margin-left: 6px;
+    }
+
+    /* Dash status bar at top */
+    .dash-status-bar {
+      background: var(--surface-dark);
+      padding: 9px var(--sp-8);
+      display: flex; align-items: center; gap: var(--sp-6);
+      font-family: var(--font-mono); font-size: .68rem;
+      color: rgba(255,255,255,.35);
+    }
+    .dash-status-item { display: flex; align-items: center; gap: 6px; }
+    .dash-status-item.live { color: var(--agent-triage); }
+    .dash-status-sep { color: rgba(255,255,255,.12); }
+
+    /* Flagged row highlight in filter bar */
+    .filter-flagged-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--accent); color: white;
+      font-size: .6rem; font-weight: 600;
+      margin-left: 4px; vertical-align: middle;
+    }
+
+    /* Expand chevron column */
+    .case-header { cursor: pointer; }
+    .case-header-inner {
+      display: grid; align-items: center;
+      grid-template-columns: 110px 140px 1fr auto auto;
+      gap: var(--sp-4); padding: var(--sp-4) var(--sp-5);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────────────────────── -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-logo" aria-label="Sahaay-Setu home">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.86 9.5 19.79 19.79 0 01.77 4.87 2 2 0 012.75 2.69h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 9.4a16 16 0 006.29 6.29l1.17-1.17a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+        </svg>
+      </div>
+      <div class="logo-words">
+        <span class="logo-name">Sahaay-Setu</span>
+        <span class="logo-sub">Rural AI Health Triage</span>
+      </div>
+    </a>
+    <div class="navbar-nav">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="live.html"  class="nav-link">Live Triage</a>
+      <a href="asha.html"  class="nav-link active" aria-current="page">ASHA Dashboard</a>
+      <div class="live-pill" aria-label="System live">
+        <span class="live-dot"></span>LIVE
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Dark status bar ─────────────────────────────────────── -->
+<div class="dash-status-bar" role="complementary" aria-label="System status">
+  <div class="dash-status-item live">
+    <span class="live-dot"></span>
+    System operational
+  </div>
+  <span class="dash-status-sep">|</span>
+  <div class="dash-status-item">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span id="dash-clock">Loading…</span>
+  </div>
+  <span class="dash-status-sep">|</span>
+  <div class="dash-status-item">
+    All 4 agents healthy · last ping 12s ago
+  </div>
+</div>
+
+<!-- ── Main dashboard ──────────────────────────────────────── -->
+<main class="dash-layout" aria-label="ASHA Case Board">
+
+  <!-- Header -->
+  <div class="dash-header fade-up">
+    <div>
+      <h1 class="dash-title">ASHA Case Board</h1>
+      <div class="dash-meta">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Ward 12, Muzaffarpur — Bihar
+        <span class="dash-meta-sep">·</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="dash-date">Monday, 14 July 2024</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:var(--sp-3);">
+      <div style="text-align:right;">
+        <div style="font-family:var(--font-mono);font-size:.68rem;color:var(--ink-40);">ASHA Worker ID</div>
+        <div style="font-family:var(--font-mono);font-size:.78rem;color:var(--ink);font-weight:500;">ASHA-MZ-12-047</div>
+      </div>
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-display);font-size:1rem;font-weight:600;">A</div>
+    </div>
+  </div>
+
+  <!-- Urgency summary tiles -->
+  <div class="urgency-row fade-up" role="group" aria-label="Case urgency summary">
+    <div class="urgency-tile tile-urgent" id="tile-urgent-btn" role="button" tabindex="0" aria-label="Filter by urgent">
+      <div class="tile-count" id="tile-urgent">—</div>
+      <div class="tile-label">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" style="display:inline;vertical-align:-1px;color:var(--urgent);margin-right:4px;"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        Urgent cases
+      </div>
+    </div>
+    <div class="urgency-tile tile-moderate" id="tile-moderate-btn" role="button" tabindex="0" aria-label="Filter by moderate">
+      <div class="tile-count" id="tile-moderate">—</div>
+      <div class="tile-label">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" style="display:inline;vertical-align:-1px;color:var(--moderate);margin-right:4px;"><circle cx="12" cy="12" r="10"/></svg>
+        Moderate cases
+      </div>
+    </div>
+    <div class="urgency-tile tile-routine" id="tile-routine-btn" role="button" tabindex="0" aria-label="Filter by routine">
+      <div class="tile-count" id="tile-routine">—</div>
+      <div class="tile-label">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:-1px;color:var(--routine);margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg>
+        Routine cases
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-bar fade-up" role="group" aria-label="Case filters">
+    <button class="filter-tab active" data-filter="all"      id="tab-all"      aria-pressed="true">All cases</button>
+    <button class="filter-tab"        data-filter="urgent"   id="tab-urgent"   aria-pressed="false">Urgent</button>
+    <button class="filter-tab"        data-filter="moderate" id="tab-moderate" aria-pressed="false">Moderate</button>
+    <button class="filter-tab"        data-filter="routine"  id="tab-routine"  aria-pressed="false">Routine</button>
+    <span class="filter-sep" aria-hidden="true"></span>
+    <label class="flag-toggle" id="flag-toggle" aria-label="Show flagged cases only">
+      <div class="toggle-sw" id="toggle-sw" role="switch" aria-checked="false">
+        <div class="toggle-knob"></div>
+      </div>
+      Flagged only
+      <span class="filter-flagged-count" aria-label="2 flagged cases">2</span>
+    </label>
+  </div>
+
+  <!-- Cases list -->
+  <div class="cases-list fade-up" id="cases-list" role="list" aria-label="Case cards">
+    <!-- Rendered by dashboard.js -->
+  </div>
+
+  <!-- Bottom note -->
+  <div style="margin-top:var(--sp-8);padding:var(--sp-4);border-top:var(--border);">
+    <p style="font-family:var(--font-mono);font-size:.68rem;color:var(--ink-40);line-height:1.6;">
+      <strong style="color:var(--ink-60);">Note:</strong> All cases are mock data for demonstration. In production, cards stream in from the Sahaay-Setu agent pipeline in real time. PHC routing will use live ABDM/NHA stock data in P4.
+    </p>
+  </div>
+
+</main>
+
+<!-- Scripts -->
+<script src="js/mock-data.js"></script>
+<script src="js/dashboard.js"></script>
+<script>
+/* Set today's date */
+document.addEventListener('DOMContentLoaded', () => {
+  const dateEl = document.getElementById('dash-date');
+  if (dateEl) {
+    dateEl.textContent = new Date().toLocaleDateString('en-IN', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+  }
+
+  /* Accessibility: urgency tiles keyboard */
+  document.querySelectorAll('.urgency-tile').forEach(tile => {
+    tile.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') tile.click();
+    });
+  });
+
+  /* aria-pressed sync for filter tabs */
+  document.querySelectorAll('.filter-tab[data-filter]').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab[data-filter]').forEach(t => t.setAttribute('aria-pressed', 'false'));
+      tab.setAttribute('aria-pressed', 'true');
+    });
+  });
+
+  /* aria-checked sync for flag toggle */
+  const flagToggle = document.getElementById('flag-toggle');
+  const toggleSw   = document.getElementById('toggle-sw');
+  if (flagToggle && toggleSw) {
+    flagToggle.addEventListener('click', () => {
+      const isOn = toggleSw.classList.contains('on');
+      toggleSw.setAttribute('aria-checked', String(isOn));
+    });
+  }
+});
+</script>
+</body>
+</html>

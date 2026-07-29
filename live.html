@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Triage — Sahaay-Setu</title>
+  <meta name="description" content="Watch a live multi-agent AI triage call with a real-time agent trace — including the Verification Agent catching a patient contradiction." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    body { overflow: hidden; }
+    @media (max-width: 1024px) { body { overflow: auto; } }
+
+    /* Live page title bar */
+    .live-title-bar {
+      background: var(--ink); color: white;
+      padding: 10px var(--sp-8);
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em;
+    }
+    .live-title-bar-left  { color: rgba(255,255,255,.5); }
+    .live-title-bar-right { display: flex; align-items: center; gap: var(--sp-4); }
+    .live-title-bar-case  { color: var(--agent-triage); }
+
+    /* Override phone card height for full viewport */
+    .phone-card  { border-radius: var(--radius); }
+    .trace-panel { border-radius: var(--radius); }
+
+    /* Explanation strip above split */
+    .demo-explain {
+      background: var(--accent-light);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-family: var(--font-mono); font-size: 0.7rem;
+      color: var(--accent); display: flex; align-items: center; gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Trace panel empty state */
+    .trace-empty {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: var(--sp-3);
+      font-family: var(--font-mono); font-size: 0.72rem;
+      color: rgba(255,255,255,.2); text-align: center;
+      padding: var(--sp-8);
+    }
+    .trace-empty svg { opacity: 0.25; margin-bottom: var(--sp-2); }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────────────────────── -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-logo" aria-label="Sahaay-Setu home">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.86 9.5 19.79 19.79 0 01.77 4.87 2 2 0 012.75 2.69h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 9.4a16 16 0 006.29 6.29l1.17-1.17a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+        </svg>
+      </div>
+      <div class="logo-words">
+        <span class="logo-name">Sahaay-Setu</span>
+        <span class="logo-sub">Rural AI Health Triage</span>
+      </div>
+    </a>
+    <div class="navbar-nav">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="live.html"  class="nav-link active" aria-current="page">Live Triage</a>
+      <a href="asha.html"  class="nav-link">ASHA Dashboard</a>
+      <div class="live-pill" aria-label="Demo mode active">
+        <span class="live-dot"></span>DEMO
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Dark context bar ────────────────────────────────────── -->
+<div class="live-title-bar" role="complementary" aria-label="Demo context">
+  <span class="live-title-bar-left">
+    Scripted demo — Fever + dengue triage · Hindi · Verification Agent contradiction catch
+  </span>
+  <div class="live-title-bar-right">
+    <span class="live-title-bar-case" id="case-id-bar">CASE — SS-2024-0892</span>
+    <span style="color:rgba(255,255,255,.3)">|</span>
+    <span style="color:rgba(255,255,255,.4)">Ward 12 · Muzaffarpur</span>
+  </div>
+</div>
+
+<!-- ── Main split layout ───────────────────────────────────── -->
+<main class="live-layout" aria-label="Live triage demonstration">
+
+  <!-- LEFT: Phone call simulator -->
+  <div class="live-col" id="phone-col">
+    <div class="live-col-header">
+      <span class="live-col-title">Call Simulator</span>
+      <div class="demo-explain" role="note">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Press "Start Demo" — scripted ~30s
+      </div>
+    </div>
+
+    <div class="phone-card">
+
+      <!-- Phone top header -->
+      <div class="phone-header" role="status" aria-live="polite">
+        <div class="phone-caller-id">Sahaay-Setu</div>
+        <div class="phone-status" id="call-status">Ready to connect</div>
+        <div class="phone-timer" id="call-timer" aria-label="Call duration">00:00</div>
+      </div>
+
+      <!-- Waveform -->
+      <div class="phone-wave-row" aria-hidden="true">
+        <div class="waveform" id="waveform">
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+        </div>
+      </div>
+
+      <!-- Transcript area -->
+      <div class="phone-transcript" id="transcript" role="log" aria-live="polite" aria-label="Call transcript">
+        <div class="phone-empty" id="transcript-empty" aria-hidden="true">
+          <div class="phone-empty-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.86 9.5 19.79 19.79 0 01.77 4.87 2 2 0 012.75 2.69h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 9.4a16 16 0 006.29 6.29l1.17-1.17a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+          </div>
+          <div>Transcript will appear here</div>
+          <div style="opacity:.6;font-size:.65rem;">Patient turns → right · AI turns ← left</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="phone-controls">
+        <button class="btn btn-primary" id="btn-start" aria-label="Start demo call">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.86 9.5 19.79 19.79 0 01.77 4.87 2 2 0 012.75 2.69h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 9.4a16 16 0 006.29 6.29l1.17-1.17a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+          Start Demo
+        </button>
+        <button class="btn btn-danger" id="btn-end" disabled aria-label="End call">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10.68 13.31a16 16 0 003.41 2.6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7 2 2 0 011.72 2v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 1 1 0 00-.32-.1M2 2l20 20"/></svg>
+          End Call
+        </button>
+        <button class="btn btn-ghost" id="btn-restart" aria-label="Reset demo"
+          onclick="location.reload()" style="font-family:var(--font-mono);font-size:.72rem;">
+          ↺ Reset
+        </button>
+      </div>
+
+    </div><!-- /phone-card -->
+  </div><!-- /live-col left -->
+
+
+  <!-- RIGHT: Agent Trace panel -->
+  <div class="live-col" id="trace-col">
+    <div class="live-col-header">
+      <span class="live-col-title">Agent Pipeline Trace</span>
+      <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:.68rem;color:rgba(255,255,255,.35);">
+        <!-- status appears on dark bg, lives outside panel -->
+        <span id="trace-status-dot" class="trace-status-dot idle" aria-hidden="true"></span>
+        <span id="trace-status-txt" style="color:rgba(255,255,255,.25);">IDLE</span>
+      </div>
+    </div>
+
+    <div class="trace-panel" role="log" aria-live="polite" aria-label="Agent pipeline events">
+
+      <!-- Panel header -->
+      <div class="trace-panel-header">
+        <span class="trace-panel-title">
+          SS-2024-0892 &nbsp;·&nbsp; Triage → Verification → Routing → Follow-up
+        </span>
+        <div class="trace-panel-status">
+          <span class="trace-status-dot idle" aria-hidden="true" id="trace-status-dot-inner"></span>
+          <span id="trace-status-txt-inner" style="color:rgba(255,255,255,.25);font-family:var(--font-mono);font-size:.68rem;">IDLE</span>
+        </div>
+      </div>
+
+      <!-- Event stream -->
+      <div class="trace-panel-body" id="trace-body">
+        <div class="trace-empty" id="trace-empty" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <div>Agent events stream here</div>
+          <div style="font-size:.62rem;margin-top:4px;">Start the demo to begin</div>
+        </div>
+      </div>
+
+    </div><!-- /trace-panel -->
+  </div><!-- /live-col right -->
+
+</main>
+
+<!-- Scripts -->
+<script src="js/mock-data.js"></script>
+<script src="js/live-triage.js"></script>
+<script>
+/* Sync the two status indicators (inner panel + outer label) */
+document.addEventListener('DOMContentLoaded', () => {
+  /* Clear trace-empty placeholder when first event arrives */
+  const tracBody = document.getElementById('trace-body');
+  const emptyEl  = document.getElementById('trace-empty');
+  const phoneEmpty = document.getElementById('transcript-empty');
+
+  const startBtn = document.getElementById('btn-start');
+  if (startBtn) {
+    startBtn.addEventListener('click', () => {
+      if (emptyEl)    emptyEl.style.display   = 'none';
+      if (phoneEmpty) phoneEmpty.style.display = 'none';
+
+      /* Sync inner status dot */
+      const inner = document.getElementById('trace-status-dot-inner');
+      const innerTxt = document.getElementById('trace-status-txt-inner');
+      if (inner)    { inner.classList.remove('idle'); }
+      if (innerTxt) { innerTxt.textContent = 'RUNNING'; innerTxt.style.color = 'var(--agent-triage)'; }
+    });
+  }
+});
+</script>
+</body>
+</html>
