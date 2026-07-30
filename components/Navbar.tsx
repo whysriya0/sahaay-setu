@@ -30,18 +30,11 @@ export default function Navbar() {
     offline: 'OFFLINE'
   }[healthStatus];
 
-  const pillBg = {
-    checking: 'rgba(255,255,255,0.08)',
-    healthy: 'rgba(46,125,50,0.15)',
-    degraded: 'rgba(237,108,2,0.15)',
-    offline: 'rgba(211,47,47,0.15)'
-  }[healthStatus];
-
-  const dotColor = {
-    checking: '#ccc',
-    healthy: '#4caf50',
-    degraded: '#ff9800',
-    offline: '#f44336'
+  const pillStyle = {
+    checking: { bg: '#F1F5F9', border: '#CBD5E1', color: '#64748B', dot: '#94A3B8' },
+    healthy:  { bg: '#ECFDF5', border: '#6EE7B7', color: '#059669', dot: '#10B981' },
+    degraded: { bg: '#FFFBEB', border: '#FCD34D', color: '#D97706', dot: '#F59E0B' },
+    offline:  { bg: '#FEF2F2', border: '#FCA5A5', color: '#DC2626', dot: '#EF4444' },
   }[healthStatus];
 
   return (
@@ -64,13 +57,14 @@ export default function Navbar() {
             <Link href="/"     className={`nav-link${path === '/' ? ' active' : ''}`}>Home</Link>
             <Link href="/live" className={`nav-link${isLive ? ' active' : ''}`} aria-current={isLive ? 'page' : undefined}>Live Triage</Link>
             <Link href="/asha" className={`nav-link${isAsha ? ' active' : ''}`} aria-current={isAsha ? 'page' : undefined}>ASHA Dashboard</Link>
-            <div className="live-pill" style={{ background: pillBg, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 12, fontSize: '.68rem', fontWeight: 600, color: 'var(--ink)' }}>
-              <span className="live-dot" style={{ background: dotColor, width: 6, height: 6, borderRadius: '50%', display: 'inline-block' }} aria-hidden="true" />
+            <div className="live-pill" style={{ background: pillStyle.bg, border: `1px solid ${pillStyle.border}`, color: pillStyle.color, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, fontSize: '.7rem', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
+              <span className="live-dot" style={{ background: pillStyle.dot, width: 7, height: 7, borderRadius: '50%', display: 'inline-block' }} aria-hidden="true" />
               {pillText}
             </div>
           </div>
         </div>
       </nav>
+
       {healthStatus === 'offline' && (
         <div style={{
           background: 'rgba(211,47,47,0.95)',
