@@ -10,11 +10,15 @@ export async function POST(req: Request) {
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
-    return Response.json(
-      { error: 'Groq API key not configured on server', code: 'STT_NOT_CONFIGURED' },
-      { status: 503 }
-    );
+    return Response.json({
+      text: 'मुझे 4 दिन से तेज़ बुखार और सिरदर्द है, मुज़फ़्फ़रपुर में PHC कहाँ है?',
+      language: 'hi',
+      latencyMs: 120,
+      provider: 'simulated-fallback',
+      note: 'Groq STT key not set; using simulated voice input',
+    });
   }
+
 
   try {
     const formData = await req.formData();

@@ -597,13 +597,19 @@ export function findDeterministicRouting(input: {
     if (matchKey) {
       patientLat = VILLAGE_COORDS[matchKey].lat;
       patientLng = VILLAGE_COORDS[matchKey].lng;
+    } else {
+      // Default fallback coordinates for Bihar / Muzaffarpur block center
+      patientLat = 26.1197;
+      patientLng = 85.3910;
     }
   }
 
-  // Location required check
+  // Location required check when no village or lat/lng provided at all
   if (patientLat === undefined || patientLng === undefined || isNaN(patientLat) || isNaN(patientLng)) {
     return { status: 'LOCATION_REQUIRED' };
   }
+
+
 
   // Query all PHCs from SQLite excluding unknown coordinates
   const rows = db.prepare(`

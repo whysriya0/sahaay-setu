@@ -607,6 +607,10 @@ ul, ol { list-style: none; }
 .hero-cta { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; }
 
 /* ── Keypad Illustration ──────────────────────────────────── */
+.keypad-wrapper {
+  padding-top: 18px;
+  position: relative;
+}
 .keypad-frame {
   width: 100%;
   background: #0F172A;
@@ -665,7 +669,7 @@ ul, ol { list-style: none; }
 }
 .key-end:hover { background: #B91C1C; }
 .keypad-missed-badge {
-  position: absolute; top: -14px; right: 24px;
+  position: absolute; top: -14px; right: 20px; z-index: 10;
   background: var(--accent);
   color: white;
   font-family: var(--font-mono); font-size: 0.65rem; font-weight: 600;
@@ -682,7 +686,7 @@ ul, ol { list-style: none; }
   gap: var(--sp-6); position: relative;
 }
 .steps-connector {
-  position: absolute; top: 28px; left: 12.5%; right: 12.5%;
+  position: absolute; top: 14px; left: 12.5%; right: 12.5%;
   height: 2px; background: #CBD5E1;
   pointer-events: none;
 }
@@ -690,9 +694,9 @@ ul, ol { list-style: none; }
 .step-num {
   font-family: var(--font-mono); font-size: 0.72rem;
   color: var(--primary); letter-spacing: 0.08em;
-  background: white; border: 1px solid var(--primary-border);
+  background: #F8FAFC; border: 1px solid var(--primary-border);
   border-radius: var(--radius-sm); padding: 3px 10px;
-  position: relative; z-index: 1; font-weight: 600;
+  position: relative; z-index: 2; font-weight: 600;
   box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 .step-icon {
@@ -710,46 +714,55 @@ ul, ol { list-style: none; }
 
 /* ── Landing — Agent Chain ────────────────────────────────── */
 .agent-chain {
-  display: flex; align-items: flex-start;
-  gap: 0; justify-content: center; overflow-x: auto;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-5); margin-top: var(--sp-4);
 }
 .agent-node-wrap {
-  display: flex; align-items: center; flex: 1;
-  max-width: 200px; min-width: 120px;
+  display: flex; flex-direction: column;
 }
 .agent-node {
-  display: flex; flex-direction: column; align-items: center;
-  gap: var(--sp-2); width: 100%;
+  background: white; border: var(--border);
+  border-radius: var(--radius); padding: var(--sp-5);
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: var(--sp-3); height: 100%;
+  box-shadow: var(--glass-shadow);
+  transition: all 0.2s ease;
+}
+.agent-node:hover { transform: translateY(-2px); border-color: #CBD5E1; }
+.agent-node.hl {
+  border-color: var(--accent-border);
+  background: var(--accent-light);
+  box-shadow: 0 6px 20px var(--accent-glow);
 }
 .agent-node-icon {
-  width: 64px; height: 64px; border-radius: 50%;
-  border: 2px solid #CBD5E1;
-  background: white;
+  width: 48px; height: 48px; border-radius: var(--radius);
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
   display: flex; align-items: center; justify-content: center;
-  color: var(--ink-60); transition: all 0.25s ease;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  color: var(--primary); flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 .agent-node.hl .agent-node-icon {
   border-color: var(--accent);
-  background: var(--accent-light);
+  background: white;
   color: var(--accent);
-  transform: scale(1.12);
-  box-shadow: 0 6px 20px var(--accent-glow);
 }
 .agent-node-name {
-  font-family: var(--font-mono); font-size: 0.72rem;
-  color: var(--ink-60); text-align: center;
-  letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600;
+  font-family: var(--font-display); font-size: 1.05rem;
+  color: #0F172A; letter-spacing: -0.01em; font-weight: 700;
 }
-.agent-node.hl .agent-node-name { color: var(--accent); font-weight: 700; }
-.agent-callout {
-  background: var(--accent-light);
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius); padding: var(--sp-2) var(--sp-3);
-  margin-top: var(--sp-2); font-size: 0.78rem; color: var(--accent);
-  text-align: center; line-height: 1.4; max-width: 170px;
-  font-family: var(--font-mono); font-weight: 500;
+.agent-node-desc {
+  font-size: 0.85rem; color: var(--ink-60); line-height: 1.5;
 }
+.agent-node-badge {
+  font-family: var(--font-mono); font-size: 0.65rem;
+  padding: 3px 8px; border-radius: 4px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  margin-top: auto;
+}
+.agent-node-badge.badge-primary { background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary-border); }
+.agent-node-badge.badge-accent  { background: white; color: var(--accent); border: 1px solid var(--accent-border); }
+
 .chain-arrow {
   flex: 0 0 40px; height: 2px;
   background: #CBD5E1; position: relative; top: -32px;
