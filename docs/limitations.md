@@ -65,3 +65,20 @@ This document lists every simulated, approximate, replayed, projected, or demo-o
 - **Carrier Integration:**
   - *Status:* Behind flag `TELEPHONY_ENABLED=false`.
   - *Disclosure:* Outbound/inbound PSTN calls require valid Twilio credentials, public webhook tunnel (Ngrok), and caller allowlist matching. Completely disabled by default.
+
+---
+
+## 6. Authentication & Privacy Disclosures (DPDP Act)
+
+- **ASHA Dashboard Access Control:**
+  - *Status:* Bypassed for hackathon review.
+  - *Disclosure:* `/asha` allows direct public review without login. Production architecture enforces ABDM Health Worker OAuth 2.0 authentication to comply with India's DPDP Act 2023 for sensitive health data.
+
+---
+
+## 7. Hosting & Persistence Topology
+
+- **Vercel Cloud Deployment:**
+  - *Status:* Cloud hosting using `DEMO_REPLAY=true` fallback engine and auto-seeding.
+  - *Disclosure:* Vercel functions execute in stateless serverless environments where SQLite is ephemeral. Production field deployments run on local edge hardware at PHC district hospitals with persistent SQLite WAL storage.
+

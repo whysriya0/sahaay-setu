@@ -89,8 +89,9 @@ export default function Home() {
             {/* Right: feature-phone keypad illustration */}
             <div className="keypad-wrapper" aria-hidden="true">
               <div style={{ position: 'relative', width: '100%', maxWidth: 280, margin: '0 auto' }}>
-                <div className="keypad-missed-badge">missed call ↗</div>
+                <div className="keypad-missed-badge">web dialer simulator ↗</div>
                 <div className="keypad-frame">
+
                   <div className="keypad-screen">
                     <div className="keypad-display-row" id="keypad-display">{displayTxt}</div>
                     <div className="keypad-screen-label" id="keypad-label">
@@ -250,13 +251,14 @@ export default function Home() {
         <div className="container">
           <div className="footer-inner">
             <div className="footer-limits">
-              <strong>Honest limitations:</strong> Voice quality depends on network conditions. AI triage is a decision-support tool, not a replacement for clinical diagnosis. 
+              <strong>Honest limitations:</strong> Feature-phone callback is simulated in-browser. Production integrates via Twilio/Exotel PSTN gateways. PHC inventory & coordinates use Bihar block centroids (ABDM Logistics API integration planned). AI triage is a decision-support tool, not a replacement for clinical diagnosis. 
             </div>
             <div className="footer-team">
               <div style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '.95rem', marginBottom: 4 }}>Team Sahaay</div>
-              <div>Built for Hackathon · 2024</div>
+              <div>Built for Hackathon · 2026</div>
               <div style={{ marginTop: 8, color: 'var(--ink-20)' }}>Sahaay-Setu · Rural AI Health Triage</div>
             </div>
+
           </div>
         </div>
       </footer>

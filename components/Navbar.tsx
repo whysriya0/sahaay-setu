@@ -57,11 +57,21 @@ export default function Navbar() {
             <Link href="/"     className={`nav-link${path === '/' ? ' active' : ''}`}>Home</Link>
             <Link href="/live" className={`nav-link${isLive ? ' active' : ''}`} aria-current={isLive ? 'page' : undefined}>Live Triage</Link>
             <Link href="/asha" className={`nav-link${isAsha ? ' active' : ''}`} aria-current={isAsha ? 'page' : undefined}>ASHA Dashboard</Link>
+
+            <span style={{
+              background: '#F1F5F9', border: '1px solid #CBD5E1', color: '#475569',
+              fontSize: '.65rem', fontFamily: 'var(--font-mono)', fontWeight: 600,
+              padding: '3px 8px', borderRadius: 4, textTransform: 'uppercase',
+            }}>
+              {healthStatus === 'healthy' ? '⚡ Edge Node (Ollama Live)' : '🎭 Vercel Cloud (Replay Engine)'}
+            </span>
+
             <div className="live-pill" style={{ background: pillStyle.bg, border: `1px solid ${pillStyle.border}`, color: pillStyle.color, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, fontSize: '.7rem', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
               <span className="live-dot" style={{ background: pillStyle.dot, width: 7, height: 7, borderRadius: '50%', display: 'inline-block' }} aria-hidden="true" />
               {pillText}
             </div>
           </div>
+
         </div>
       </nav>
 

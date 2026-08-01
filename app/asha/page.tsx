@@ -144,6 +144,22 @@ export default function AshaPage() {
       </div>
 
       <main className="dash-layout">
+        {/* Privacy & Auth Gate Disclosure Banner */}
+        <div style={{
+          background: 'var(--primary-light)',
+          border: '1px solid var(--primary-border)',
+          borderRadius: 'var(--radius)',
+          padding: '10px 16px',
+          marginBottom: 20,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          fontFamily: 'var(--font-mono)',
+          fontSize: '.74rem',
+          color: 'var(--primary)',
+        }}>
+          <span>🔒 <strong>Demo Access:</strong> ASHA Worker Auth Gate Bypassed for Review · Production Enforces ABDM Health Worker OAuth 2.0 (DPDP Act Sensitive Health Data Compliant)</span>
+        </div>
 
         {/* Header */}
         <div className="dash-header fade-up visible">
@@ -169,6 +185,7 @@ export default function AshaPage() {
             }}>A</div>
           </div>
         </div>
+
 
         {/* Urgency tiles */}
         <div className="urgency-row fade-up visible" role="group" aria-label="Case urgency summary">

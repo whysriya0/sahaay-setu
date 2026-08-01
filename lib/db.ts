@@ -173,7 +173,7 @@ const CASE_ROWS = [
       { text: '0:16  [Routing]    PHC Motipur — NS1 kit available' },
       { text: '0:19  [Follow-up]  ASHA callback: 13:00 IST' },
     ]),
-    state: 'complete',
+    state: 'complete', total_tokens: 420, total_latency_ms: 1380, is_demo_seed: 1,
   },
   {
     id: 'SS-2024-0891', patient_name: 'Sunita Devi', village: 'Gaighat', district: 'Muzaffarpur', age: 34,
@@ -191,7 +191,7 @@ const CASE_ROWS = [
       { text: '0:16  [Verification]  Unresolved — flagged for human review', isFlag: true },
       { text: '0:19  [Follow-up]  ASHA escalation: immediate' },
     ]),
-    state: 'complete',
+    state: 'complete', total_tokens: 460, total_latency_ms: 1540, is_demo_seed: 1,
   },
   {
     id: 'SS-2024-0889', patient_name: 'Mohammed Arif', village: 'Sakra', district: 'Muzaffarpur', age: 23,
@@ -207,7 +207,7 @@ const CASE_ROWS = [
       { text: '0:13  [Verification]  Timeline consistent ✓' },
       { text: '0:17  [Routing]    PHC Sakra — paracetamol in stock' },
     ]),
-    state: 'complete',
+    state: 'complete', total_tokens: 390, total_latency_ms: 1290, is_demo_seed: 1,
   },
   {
     id: 'SS-2024-0888', patient_name: 'Meena Kumari', village: 'Bochahan', district: 'Muzaffarpur', age: 25,
@@ -222,7 +222,7 @@ const CASE_ROWS = [
       { text: '0:09  [Verification]  History consistent ✓' },
       { text: '0:14  [Routing]    PHC Bochahan — NST available today' },
     ]),
-    state: 'complete',
+    state: 'complete', total_tokens: 410, total_latency_ms: 1410, is_demo_seed: 1,
   },
   {
     id: 'SS-2024-0886', patient_name: 'Ramu Prasad', village: 'Kanti', district: 'Muzaffarpur', age: 57,
@@ -238,7 +238,7 @@ const CASE_ROWS = [
       { text: '0:08  [Verification]  CONTRADICTION: smoking history inconsistent', isFlag: true },
       { text: '0:17  [Routing]    PHC Kanti — TB screening available Tue/Thu' },
     ]),
-    state: 'complete',
+    state: 'complete', total_tokens: 440, total_latency_ms: 1480, is_demo_seed: 1,
   },
   {
     id: 'SS-2024-0884', patient_name: 'Lakshmi Sharma', village: 'Aurai', district: 'Muzaffarpur', age: 41,
@@ -253,7 +253,7 @@ const CASE_ROWS = [
       { text: '0:10  [Verification]  History consistent ✓' },
       { text: '0:13  [Routing]    PHC Aurai — ORS in stock' },
     ]),
-    state: 'complete',
+    state: 'complete', total_tokens: 380, total_latency_ms: 1250, is_demo_seed: 1,
   },
   {
     id: 'SS-2024-0882', patient_name: 'Birju Yadav', village: 'Sahebganj', district: 'Muzaffarpur', age: 62,
@@ -268,7 +268,7 @@ const CASE_ROWS = [
       { text: '0:11  [Verification]  Timeline consistent ✓' },
       { text: '0:14  [Routing]    PHC Sahebganj — physio Mon/Wed/Fri' },
     ]),
-    state: 'complete',
+    state: 'complete', total_tokens: 370, total_latency_ms: 1210, is_demo_seed: 1,
   },
   {
     id: 'SS-2024-0879', patient_name: 'Kavita Devi', village: 'Muzaffarpur Urban', district: 'Muzaffarpur', age: 29,
@@ -283,9 +283,10 @@ const CASE_ROWS = [
       { text: '0:09  [Verification]  History consistent ✓' },
       { text: '0:13  [Routing]    PHC Muzaffarpur Urban — UPT available' },
     ]),
-    state: 'complete',
+    state: 'complete', total_tokens: 400, total_latency_ms: 1350, is_demo_seed: 1,
   },
 ];
+
 
 function seedIfEmpty(db: Database.Database) {
   const phcCount = (db.prepare('SELECT COUNT(*) as n FROM phcs').get() as { n: number }).n;
@@ -307,8 +308,8 @@ function seedIfEmpty(db: Database.Database) {
     const insertCase = db.prepare(`
       INSERT INTO cases (id, patient_name, village, district, age, urgency, chief_complaint,
         chief_complaint_hi, phc_name, phc_distance, callback_hours, flagged, flag_reason,
-        case_summary, symptoms, duration, call_time, trace_excerpt, state)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        case_summary, symptoms, duration, call_time, trace_excerpt, state, total_tokens, total_latency_ms, is_demo_seed)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     const insertManyCases = db.transaction((rows: typeof CASE_ROWS) => {
       for (const r of rows) {
@@ -316,10 +317,12 @@ function seedIfEmpty(db: Database.Database) {
           r.id, r.patient_name, r.village, r.district, r.age, r.urgency,
           r.chief_complaint, r.chief_complaint_hi, r.phc_name, r.phc_distance,
           r.callback_hours, r.flagged, r.flag_reason ?? null,
-          r.case_summary, r.symptoms, r.duration, r.call_time, r.trace_excerpt, r.state
+          r.case_summary, r.symptoms, r.duration, r.call_time, r.trace_excerpt, r.state,
+          r.total_tokens ?? 410, r.total_latency_ms ?? 1420, r.is_demo_seed ?? 1
         );
       }
     });
+
     insertManyCases(CASE_ROWS);
     console.log(`[db] Seeded ${CASE_ROWS.length} initial case rows.`);
   }

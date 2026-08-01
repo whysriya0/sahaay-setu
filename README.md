@@ -103,37 +103,38 @@ Open [http://localhost:3000](http://localhost:3000) in your browser:
 
 ---
 
-## Flag Reference Table
+## Topology & Deployment Modes
 
-The system behavior is controlled dynamically via the following environment variables:
+Sahaay-Setu supports three deployment topologies depending on the operational environment:
 
-| Environment Variable | Default Value | Description |
-|---|---|---|
-| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Base URL of local Ollama server. |
-| `OLLAMA_MODEL` | `qwen2.5:7b` | Model used for on-premise clinical agent inference. |
-| `DEMO_REPLAY` | `false` | Enable to replay static transcripts offline with Ollama stopped. |
-| `DEMO_TIME_SCALE` | `1` | Scaling factor for follow-up countdown timers (e.g. `3600` scales 48h to 48s). |
-| `REVIEW_OVERDUE_HOURS`| `4` | Wait time (hours) before unreviewed urgent cases trigger overdue alerts. |
-| `FOLLOW_UP_MAX_ATTEMPTS`| `2` | Maximum follow-up attempts before unreachable patients are escalated to ASHA. |
-| `TELEPHONY_ENABLED` | `false` | Enable Twilio carrier integrations for real phone calls. |
+| Mode | Infrastructure | Persistence | AI Inference | Primary Use Case |
+|---|---|---|---|---|
+| **On-Premise PHC Edge** | Local Edge PC at PHC | Local Disk SQLite (`sahaay-setu.db`) | Local Ollama (`qwen2.5:7b`) | **Production Field Deployment** (₹0 marginal API cost, offline-first) |
+| **Vercel Cloud Demo** | Vercel Serverless Host | Ephemeral Memory DB + Auto-Seed | Deterministic Replay Engine (`DEMO_REPLAY=true`) | **High-Availability Judge Review** (Always accessible via public URL) |
+| **Live Tunnel Mode** | Local Dev + Tunnel (`npm run tunnel`) | Local Disk SQLite (`sahaay-setu.db`) | Local Ollama (`qwen2.5:7b`) | **Live Remote Demonstration** (Tunneling local Ollama to public web) |
 
 ---
 
-## Why On-Premise 7B?
+## Security & Privacy (DPDP Act Compliance)
 
-Rural health infrastructure demands absolute resilience against network drops and high recurring API costs. By routing all unstructured chat/speech transcription through a local `qwen2.5:7b` instance, Sahaay-Setu achieves:
-1. **₹0 Marginal Inference Cost:** No per-token pricing. Running on a single commodity GPU or consumer-grade machine at a block hospital handles thousands of daily cases at zero cost.
-2. **Clinical Privacy:** Patient audio and medical transcripts never leave the local district hospital server, complying with India's Digital Personal Data Protection (DPDP) Act.
-3. **Graceful Offline Fallback:** If internet connectivity drops, the system continues to route calls locally and caches sync events for when the network recovers.
+- **Sensitive Health Data:** Patient symptom transcripts and clinical triage outputs are classified as sensitive personal data under India's Digital Personal Data Protection (DPDP) Act 2023.
+- **On-Premise Privacy:** In field production, all patient records remain on local district hospital disk storage (SQLite WAL mode) and are never transmitted to third-party cloud LLM APIs.
+- **Authentication Disclosure:** For hackathon review, the authentication gate on `/asha` is bypassed to allow instant judge inspection (`🔒 Demo Access: Auth Gate Bypassed`). Production architecture integrates Ayushman Bharat Digital Mission (ABDM) Health Worker OAuth 2.0 authentication.
 
 ---
 
-## Honest Limitations
+## Simulation vs PSTN Telephony
 
-Please refer to the complete [Limitations & Disclosures Register](docs/limitations.md) for full context:
-- **Simulated Stock:** Health facility medicine stock is simulated for demonstration purposes.
-- **Approximate Geolocation:** Village coordinates are matched against district centroids rather than active GPS tracking.
-- **Projected Cloud Pricing:** Financial metrics on the dashboard show cloud-equivalent projections for comparison; local running costs are strictly zero.
+- **Web Dialer Simulator:** The homepage and `/live` interactive phone container use an in-browser Web Audio API simulator for instant demonstration.
+- **PSTN Telephony Gateway:** Carrier PSTN phone calls are supported behind an environment flag (`TELEPHONY_ENABLED=true`) via Twilio/Exotel IVR webhook handlers located under `/api/telephony/voice`.
+
+---
+
+## Honest Disclosures & Inventory
+
+- **PHC Stock Data:** Inventory levels are simulated for demonstration purposes. Production integration will query the ABDM / NHA e-Aushadhi logistics API.
+- **Facility Coordinates:** Village distances are calculated via Haversine great-circle math using Bihar block centroids (`location_accuracy: block_centroid`).
+
 
 ---
 

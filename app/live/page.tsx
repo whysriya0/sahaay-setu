@@ -62,15 +62,44 @@ function fmtSecs(s: number) {
 /* ── Export Component with Suspense ─────────────────────────────────────── */
 export default function LivePage() {
   return (
-    <Suspense fallback={
-      <div style={{ padding: 48, textAlign: 'center', fontFamily: 'var(--font-mono)', color: 'var(--ink-40)' }}>
-        Loading Live Triage...
-      </div>
-    }>
+    <Suspense fallback={<LivePageSkeleton />}>
       <LivePageContent />
     </Suspense>
   );
 }
+
+function LivePageSkeleton() {
+  return (
+    <div style={{ background: 'var(--bg-paper)', minHeight: '100vh' }}>
+      <Navbar />
+      <div className="live-layout">
+        <div className="live-col">
+          <div className="live-col-header">
+            <span className="live-col-title">Patient Voice Loop (Simulator)</span>
+            <span className="label">Connecting...</span>
+          </div>
+          <div className="phone-card" style={{ padding: 24, gap: 16 }}>
+            <div style={{ height: 60, background: '#F1F5F9', borderRadius: 8 }} />
+            <div style={{ height: 44, background: '#F8FAFC', borderRadius: 8 }} />
+            <div style={{ flex: 1, minHeight: 200, background: '#F1F5F9', borderRadius: 8 }} />
+            <div style={{ height: 48, background: '#F8FAFC', borderRadius: 8 }} />
+          </div>
+        </div>
+        <div className="live-col">
+          <div className="live-col-header">
+            <span className="live-col-title">Multi-Agent Engine Trace & Facility Map</span>
+            <span className="label">Initializing...</span>
+          </div>
+          <div className="trace-panel" style={{ padding: 24, gap: 16 }}>
+            <div style={{ height: 40, background: '#1E293B', borderRadius: 6 }} />
+            <div style={{ flex: 1, minHeight: 260, background: '#0F172A', borderRadius: 6 }} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 
 function LivePageContent() {
   const searchParams  = useSearchParams();
