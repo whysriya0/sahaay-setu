@@ -686,10 +686,11 @@ ul, ol { list-style: none; }
   gap: var(--sp-6); position: relative;
 }
 .steps-connector {
-  position: absolute; top: 14px; left: 12.5%; right: 12.5%;
+  position: absolute; top: 14px; left: 0; right: 0;
   height: 2px; background: #CBD5E1;
   pointer-events: none;
 }
+
 .step { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
 .step-num {
   font-family: var(--font-mono); font-size: 0.72rem;
