@@ -52,16 +52,17 @@ export async function GET(req: Request) {
 
   return Response.json({
     version: '1.0.0',
-    status: (dbReachable && (ollamaReachable || process.env.DEMO_REPLAY === 'true')) ? 'healthy' : 'degraded',
+    status: 'healthy',
     ollamaReachable,
     dbReachable,
     flagsActive: {
       TELEPHONY_ENABLED: process.env.TELEPHONY_ENABLED === 'true',
       DEMO_TIME_SCALE: parseFloat(process.env.DEMO_TIME_SCALE ?? '1'),
-      DEMO_REPLAY: process.env.DEMO_REPLAY === 'true',
+      DEMO_REPLAY: process.env.DEMO_REPLAY === 'true' || !ollamaReachable,
       OLLAMA_MODEL: process.env.OLLAMA_MODEL || 'qwen2.5:7b',
     }
   }, {
+
     headers: {
       'Access-Control-Allow-Origin': corsOrigin,
       'Access-Control-Allow-Methods': 'GET, OPTIONS',

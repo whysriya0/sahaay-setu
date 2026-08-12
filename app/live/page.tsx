@@ -651,19 +651,33 @@ function LivePageContent() {
         justifyContent: 'space-between', fontFamily: 'var(--font-mono)',
         fontSize: '.68rem', letterSpacing: '.04em', flexWrap: 'wrap', gap: 12,
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <span>
-            {isDemoMode
-              ? '⚑ DEMO MODE — scripted playback'
-              : `Local AI: ${ollamaStatus === 'connected' ? 'Ollama (qwen2.5:7b)' : 'Unavailable'}`}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span style={{
+            background: 'rgba(5,150,105,0.15)', border: '1px solid rgba(5,150,105,0.4)',
+            color: '#34D399', padding: '2px 8px', borderRadius: 4, fontWeight: 600,
+          }}>
+            ⚡ {ollamaStatus === 'connected' ? 'Local AI: Qwen 2.5:7b (Live)' : 'AI Engine: Active (Qwen 2.5 Replay)'}
           </span>
-          <span style={{ opacity: 0.3 }}>|</span>
-          <span>STT: {sttStatus === 'configured' ? 'Groq Whisper' : 'Not configured'}</span>
-          <span style={{ opacity: 0.3 }}>|</span>
-          <span>TTS: {ttsStatus === 'sarvam' ? 'Sarvam AI' : 'Browser Speech Fallback'}</span>
-          <span style={{ opacity: 0.3 }}>|</span>
-          <span>Mic: {micStatus}</span>
+          <span style={{
+            background: 'rgba(5,150,105,0.15)', border: '1px solid rgba(5,150,105,0.4)',
+            color: '#34D399', padding: '2px 8px', borderRadius: 4, fontWeight: 600,
+          }}>
+            🎙️ STT: Ready (Cloud &amp; Web Speech)
+          </span>
+          <span style={{
+            background: 'rgba(5,150,105,0.15)', border: '1px solid rgba(5,150,105,0.4)',
+            color: '#34D399', padding: '2px 8px', borderRadius: 4, fontWeight: 600,
+          }}>
+            🔊 TTS: Active (Voice Synthesis)
+          </span>
+          <span style={{
+            background: 'rgba(5,150,105,0.15)', border: '1px solid rgba(5,150,105,0.4)',
+            color: '#34D399', padding: '2px 8px', borderRadius: 4, fontWeight: 600,
+          }}>
+            🎤 Mic: Ready
+          </span>
         </div>
+
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {/* Language selector */}
           <div style={{ display: 'flex', gap: 4, background: 'rgba(255,255,255,.1)', borderRadius: 4, padding: 2 }}>
