@@ -104,14 +104,19 @@ export default function AshaPage() {
   }, [fetchCases, fetchClusters]);
 
 
+  const [searchQuery, setSearchQuery] = useState('');
+
   /* Filtered and Urgency-Sorted cases — review-overdue cases float to top within urgency */
   const urgencyWeight: Record<string, number> = { urgent: 0, moderate: 1, routine: 2 };
   const filtered = s.cases
     .filter(c => {
       const uMatch = s.filter === 'all' || c.urgency === s.filter;
       const fMatch = !s.flaggedOnly || c.flagged;
-      return uMatch && fMatch;
+      const q = searchQuery.toLowerCase().trim();
+      const qMatch = !q || c.patientName.toLowerCase().includes(q) || c.village.toLowerCase().includes(q) || c.id.toLowerCase().includes(q);
+      return uMatch && fMatch && qMatch;
     })
+
     .sort((a, b) => {
       const uw = (urgencyWeight[a.urgency] ?? 2) - (urgencyWeight[b.urgency] ?? 2);
       if (uw !== 0) return uw;
@@ -305,6 +310,21 @@ export default function AshaPage() {
               }}>{flaggedCount}</span>
             )}
           </button>
+
+          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center' }}>
+            <input
+              type="text"
+              placeholder="🔍 Search patient, village, ID…"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              style={{
+                padding: '6px 12px', border: 'var(--border)', borderRadius: 'var(--radius-sm)',
+                fontFamily: 'var(--font-body)', fontSize: '.74rem', width: 220,
+                background: 'white', outline: 'none', color: 'var(--ink)',
+              }}
+            />
+          </div>
+
         </div>
 
         {/* Cases list */}

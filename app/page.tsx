@@ -178,10 +178,56 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── 4 Competitive Moats Grid ─────────────────────────────── */}
+      <section className="section" style={{ background: 'white', borderTop: 'var(--border)', borderBottom: 'var(--border)' }}>
+        <div className="container">
+          <div className="section-index" aria-hidden="true">02 — Competitive Architecture</div>
+          <h2 className="display-lg fade-up visible" style={{ marginBottom: 12 }}>Four moats no incumbent can replicate.</h2>
+          <p className="fade-up visible" style={{ color: 'var(--ink-60)', fontSize: '1rem', marginBottom: 36, maxWidth: 640, lineHeight: 1.6 }}>
+            Ada and eSanjeevani only hear self-reported words. Sahaay-Setu turns the phone call itself into a diagnostic, epidemiological, and tamper-evident health sensor.
+          </p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
+            <div style={{ background: 'var(--bg-paper)', border: 'var(--border)', borderRadius: 'var(--radius)', padding: 24 }}>
+              <div style={{ fontSize: '1.6rem', marginBottom: 12 }}>🎙️</div>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: 8, color: 'var(--ink)' }}>Acoustic Vitals</h3>
+              <p style={{ fontSize: '.84rem', color: 'var(--ink-60)', lineHeight: 1.6 }}>
+                Passive extraction of speech-pause ratios, speaking tempo, and cough spikes from the raw call audio. <strong>Monotonic safety property:</strong> can only raise urgency.
+              </p>
+            </div>
+
+            <div style={{ background: 'var(--bg-paper)', border: 'var(--border)', borderRadius: 'var(--radius)', padding: 24 }}>
+              <div style={{ fontSize: '1.6rem', marginBottom: 12 }}>🗺️</div>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: 8, color: 'var(--ink)' }}>Outbreak Cluster Radar</h3>
+              <p style={{ fontSize: '.84rem', color: 'var(--ink-60)', lineHeight: 1.6 }}>
+                DBSCAN spatial-temporal clustering over village call streams. Detects emerging fever clusters and feeds population context back into individual triage scoring.
+              </p>
+            </div>
+
+            <div style={{ background: 'var(--bg-paper)', border: 'var(--border)', borderRadius: 'var(--radius)', padding: 24 }}>
+              <div style={{ fontSize: '1.6rem', marginBottom: 12 }}>🔐</div>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: 8, color: 'var(--ink)' }}>SHA-256 Audit Ledger</h3>
+              <p style={{ fontSize: '.84rem', color: 'var(--ink-60)', lineHeight: 1.6 }}>
+                Cryptographic hash-chain over every agent decision from genesis (<code style={{ fontSize: '.75rem' }}>000...000</code>). Gives health departments a tamper-evident audit trail for AI decisions.
+              </p>
+            </div>
+
+            <div style={{ background: 'var(--bg-paper)', border: 'var(--border)', borderRadius: 'var(--radius)', padding: 24 }}>
+              <div style={{ fontSize: '1.6rem', marginBottom: 12 }}>🏥</div>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: 8, color: 'var(--ink)' }}>Stock-Aware PHC Match</h3>
+              <p style={{ fontSize: '.84rem', color: 'var(--ink-60)', lineHeight: 1.6 }}>
+                Haversine distance math matching patient villages against 15+ Bihar PHCs with live medicine stock verification (Dengue NS1, ORS, Paracetamol, Lab).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── Agent Chain ─────────────────────────────────────────── */}
       <section className="section" aria-labelledby="agents-heading">
         <div className="container">
           <div className="section-index" aria-hidden="true">03 — The agent chain</div>
+
           <h2 className="display-lg fade-up visible" id="agents-heading" style={{ marginBottom: 16 }}>Four agents. One clinical pipeline.</h2>
           <p className="fade-up visible" style={{ color: 'var(--ink-60)', fontSize: '1rem', marginBottom: 40, maxWidth: 620, lineHeight: 1.7 }}>
             Every call flows through an automated multi-agent architecture. The Verification Agent actively cross-examines history to catch inconsistencies before routing.

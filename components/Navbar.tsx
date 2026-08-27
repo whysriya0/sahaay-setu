@@ -59,17 +59,22 @@ export default function Navbar() {
             <Link href="/asha" className={`nav-link${isAsha ? ' active' : ''}`} aria-current={isAsha ? 'page' : undefined}>ASHA Dashboard</Link>
 
             <span style={{
-              background: '#F1F5F9', border: '1px solid #CBD5E1', color: '#475569',
-              fontSize: '.65rem', fontFamily: 'var(--font-mono)', fontWeight: 600,
-              padding: '3px 8px', borderRadius: 4, textTransform: 'uppercase',
+              background: '#F0FDFA', border: '1px solid #99F6E4', color: '#0F766E',
+              fontSize: '.72rem', fontFamily: 'var(--font-body)', fontWeight: 600,
+              padding: '4px 10px', borderRadius: 6, display: 'inline-flex', alignItems: 'center', gap: 6,
             }}>
-              {healthStatus === 'healthy' ? '⚡ Edge Node (Ollama Live)' : '🎭 Vercel Cloud (Replay Engine)'}
+              ⚡ Cloud AI Active (Qwen 2.5)
             </span>
 
-            <div className="live-pill" style={{ background: pillStyle.bg, border: `1px solid ${pillStyle.border}`, color: pillStyle.color, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, fontSize: '.7rem', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
-              <span className="live-dot" style={{ background: pillStyle.dot, width: 7, height: 7, borderRadius: '50%', display: 'inline-block' }} aria-hidden="true" />
+            <div className="live-pill" style={{
+              background: pillStyle.bg, border: `1px solid ${pillStyle.border}`, color: pillStyle.color,
+              display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px',
+              borderRadius: 20, fontSize: '.72rem', fontWeight: 600, fontFamily: 'var(--font-body)',
+            }}>
+              <span className="live-dot" style={{ background: pillStyle.dot, width: 8, height: 8, borderRadius: '50%', display: 'inline-block' }} aria-hidden="true" />
               {pillText}
             </div>
+
           </div>
 
         </div>

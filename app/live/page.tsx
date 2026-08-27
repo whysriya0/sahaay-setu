@@ -648,37 +648,38 @@ function LivePageContent() {
 
       {/* Context & Technical Status Bar */}
       <div style={{
-        background: 'var(--ink)', color: 'rgba(255,255,255,.5)',
+        background: 'var(--ink)', color: 'rgba(255,255,255,.6)',
         padding: '8px 32px', display: 'flex', alignItems: 'center',
-        justifyContent: 'space-between', fontFamily: 'var(--font-mono)',
-        fontSize: '.68rem', letterSpacing: '.04em', flexWrap: 'wrap', gap: 12,
+        justifyContent: 'space-between', fontFamily: 'var(--font-body)',
+        fontSize: '.72rem', flexWrap: 'wrap', gap: 12,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span style={{
             background: 'rgba(5,150,105,0.15)', border: '1px solid rgba(5,150,105,0.4)',
-            color: '#34D399', padding: '2px 8px', borderRadius: 4, fontWeight: 600,
+            color: '#34D399', padding: '3px 10px', borderRadius: 6, fontWeight: 600,
           }}>
             ⚡ {ollamaStatus === 'connected' ? 'Local AI: Qwen 2.5:7b (Live)' : 'AI Engine: Active (Qwen 2.5 Replay)'}
           </span>
           <span style={{
             background: 'rgba(5,150,105,0.15)', border: '1px solid rgba(5,150,105,0.4)',
-            color: '#34D399', padding: '2px 8px', borderRadius: 4, fontWeight: 600,
+            color: '#34D399', padding: '3px 10px', borderRadius: 6, fontWeight: 600,
           }}>
             🎙️ STT: Ready (Cloud &amp; Web Speech)
           </span>
           <span style={{
             background: 'rgba(5,150,105,0.15)', border: '1px solid rgba(5,150,105,0.4)',
-            color: '#34D399', padding: '2px 8px', borderRadius: 4, fontWeight: 600,
+            color: '#34D399', padding: '3px 10px', borderRadius: 6, fontWeight: 600,
           }}>
             🔊 TTS: Active (Voice Synthesis)
           </span>
           <span style={{
             background: 'rgba(5,150,105,0.15)', border: '1px solid rgba(5,150,105,0.4)',
-            color: '#34D399', padding: '2px 8px', borderRadius: 4, fontWeight: 600,
+            color: '#34D399', padding: '3px 10px', borderRadius: 6, fontWeight: 600,
           }}>
             🎤 Mic: Ready
           </span>
         </div>
+
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {/* Language selector */}
@@ -1091,30 +1092,70 @@ function LivePageContent() {
 
               {/* ── Acoustic Vitals Strip (Moat 1) ─────────────────────── */}
               {state.lastAcousticVitals && (
-                <div className="acoustic-strip" style={{ marginTop: 10 }}>
-                  <div style={{ color: '#A78BFA', fontFamily: 'var(--font-mono)', fontSize: '.65rem', fontWeight: 700, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.06em' }}>
-                    🎙️ Acoustic Vitals · {state.lastAcousticVitals.provider === 'dsp' ? 'Live DSP' : 'Simulated'} · Monotonic elevation only
+                <div className="acoustic-strip" style={{ marginTop: 12, background: 'rgba(124, 58, 237, 0.08)', border: '1px solid rgba(167, 139, 250, 0.3)', borderRadius: 12, padding: '12px 16px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                    <div style={{ color: '#C4B5FD', fontFamily: 'var(--font-body)', fontSize: '.76rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
+                      🎙️ Acoustic Vitals <span style={{ fontSize: '.62rem', background: 'rgba(167, 139, 250, 0.2)', color: '#DDD6FE', padding: '2px 6px', borderRadius: 4, fontWeight: 600 }}>{state.lastAcousticVitals.provider === 'dsp' ? 'Live DSP Analysis' : 'Simulated Baseline'}</span>
+                    </div>
+                    <div style={{ color: 'rgba(255,255,255,.5)', fontSize: '.62rem', fontFamily: 'var(--font-body)' }}>
+                      Risk elevation signal only (Monotonic)
+                    </div>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
-                    {[
-                      { label: 'Pause ratio', val: `${(state.lastAcousticVitals.speechPauseRatio * 100).toFixed(0)}%` },
-                      { label: 'Syllable rate', val: `${state.lastAcousticVitals.syllableRate}/s` },
-                      { label: 'Cough events', val: String(state.lastAcousticVitals.coughEvents) },
-                      { label: 'Risk Δ', val: `+${state.lastAcousticVitals.acousticRiskDelta}` },
-                    ].map(({ label, val }) => (
-                      <div key={label} style={{ background: 'rgba(167,139,250,0.12)', borderRadius: 6, padding: '6px 8px', textAlign: 'center' }}>
-                        <div style={{ color: 'rgba(255,255,255,.45)', fontSize: '.55rem', textTransform: 'uppercase', letterSpacing: '.06em', fontFamily: 'var(--font-mono)' }}>{label}</div>
-                        <div style={{ color: '#C4B5FD', fontSize: '.85rem', fontWeight: 700, fontFamily: 'var(--font-mono)', marginTop: 2 }}>{val}</div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+                    {/* Pause Ratio Visual Meter */}
+                    <div style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 8, padding: '8px 10px' }}>
+                      <div style={{ color: 'rgba(255,255,255,.5)', fontSize: '.62rem', fontWeight: 600, fontFamily: 'var(--font-body)' }}>Speech Pause</div>
+                      <div style={{ color: '#E9D5FF', fontSize: '.9rem', fontWeight: 700, fontFamily: 'var(--font-body)', marginTop: 2 }}>
+                        {(state.lastAcousticVitals.speechPauseRatio * 100).toFixed(0)}%
                       </div>
-                    ))}
+                      <div style={{ width: '100%', height: 4, background: 'rgba(255,255,255,.1)', borderRadius: 2, marginTop: 6, overflow: 'hidden' }}>
+                        <div style={{ width: `${Math.min(state.lastAcousticVitals.speechPauseRatio * 100, 100)}%`, height: '100%', background: '#C4B5FD', borderRadius: 2 }} />
+                      </div>
+                    </div>
+
+                    {/* Syllable Rate Badge */}
+                    <div style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 8, padding: '8px 10px' }}>
+                      <div style={{ color: 'rgba(255,255,255,.5)', fontSize: '.62rem', fontWeight: 600, fontFamily: 'var(--font-body)' }}>Speaking Tempo</div>
+                      <div style={{ color: '#E9D5FF', fontSize: '.9rem', fontWeight: 700, fontFamily: 'var(--font-body)', marginTop: 2 }}>
+                        {state.lastAcousticVitals.syllableRate} <span style={{ fontSize: '.65rem', fontWeight: 500 }}>syll/s</span>
+                      </div>
+                      <div style={{ fontSize: '.6rem', color: '#C4B5FD', marginTop: 4, fontFamily: 'var(--font-body)' }}>
+                        {state.lastAcousticVitals.syllableRate < 2.0 ? 'Laboured pace' : 'Steady tempo'}
+                      </div>
+                    </div>
+
+                    {/* Cough Events Count */}
+                    <div style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 8, padding: '8px 10px' }}>
+                      <div style={{ color: 'rgba(255,255,255,.5)', fontSize: '.62rem', fontWeight: 600, fontFamily: 'var(--font-body)' }}>Cough Signals</div>
+                      <div style={{ color: '#E9D5FF', fontSize: '.9rem', fontWeight: 700, fontFamily: 'var(--font-body)', marginTop: 2 }}>
+                        {state.lastAcousticVitals.coughEvents} <span style={{ fontSize: '.65rem', fontWeight: 500 }}>detected</span>
+                      </div>
+                      <div style={{ fontSize: '.6rem', color: state.lastAcousticVitals.coughEvents > 0 ? '#F472B6' : '#C4B5FD', marginTop: 4, fontFamily: 'var(--font-body)' }}>
+                        {state.lastAcousticVitals.coughEvents > 0 ? 'Spikes logged' : 'No cough spike'}
+                      </div>
+                    </div>
+
+                    {/* Risk Delta Indicator */}
+                    <div style={{ background: state.lastAcousticVitals.acousticRiskDelta > 0 ? 'rgba(224, 86, 56, 0.15)' : 'rgba(5, 150, 105, 0.15)', border: `1px solid ${state.lastAcousticVitals.acousticRiskDelta > 0 ? 'rgba(224, 86, 56, 0.4)' : 'rgba(5, 150, 105, 0.4)'}`, borderRadius: 8, padding: '8px 10px' }}>
+                      <div style={{ color: 'rgba(255,255,255,.6)', fontSize: '.62rem', fontWeight: 600, fontFamily: 'var(--font-body)' }}>Urgency Delta</div>
+                      <div style={{ color: state.lastAcousticVitals.acousticRiskDelta > 0 ? '#FDA4AF' : '#6EE7B7', fontSize: '.9rem', fontWeight: 700, fontFamily: 'var(--font-body)', marginTop: 2 }}>
+                        {state.lastAcousticVitals.acousticRiskDelta > 0 ? `+${state.lastAcousticVitals.acousticRiskDelta} Step` : 'Normal'}
+                      </div>
+                      <div style={{ fontSize: '.6rem', color: state.lastAcousticVitals.acousticRiskDelta > 0 ? '#FDA4AF' : '#6EE7B7', marginTop: 4, fontFamily: 'var(--font-body)' }}>
+                        {state.lastAcousticVitals.acousticRiskDelta > 0 ? 'Elevated urgency' : 'Standard triage'}
+                      </div>
+                    </div>
                   </div>
-                  {state.lastAcousticVitals.acousticRiskDelta > 0 && (
-                    <div style={{ marginTop: 6, fontSize: '.62rem', color: '#C4B5FD', fontFamily: 'var(--font-mono)', lineHeight: 1.4, background: 'rgba(167,139,250,0.1)', borderRadius: 4, padding: '4px 8px' }}>
-                      ↑ {state.lastAcousticVitals.explanation}
+
+                  {state.lastAcousticVitals.explanation && (
+                    <div style={{ marginTop: 8, fontSize: '.68rem', color: '#DDD6FE', fontFamily: 'var(--font-body)', lineHeight: 1.4, background: 'rgba(167,139,250,0.12)', borderRadius: 6, padding: '6px 10px' }}>
+                      💡 {state.lastAcousticVitals.explanation}
                     </div>
                   )}
                 </div>
               )}
+
 
             </div>
           </div>
