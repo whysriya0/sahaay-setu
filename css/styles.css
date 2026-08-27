@@ -1015,3 +1015,58 @@ ul, ol { list-style: none; }
   .footer-inner { flex-direction: column; }
   .urgency-row { grid-template-columns: 1fr; }
 }
+
+/* -- Moat 1: Acoustic chip + strip --------------------------------------- */
+.chip-acoustic {
+  background: rgba(124, 58, 237, 0.15) !important;
+  border: 1px solid rgba(124, 58, 237, 0.4) !important;
+  color: #A78BFA !important;
+}
+.chip-cluster {
+  background: rgba(245, 158, 11, 0.15) !important;
+  border: 1px solid rgba(245, 158, 11, 0.4) !important;
+  color: #FCD34D !important;
+}
+.acoustic-strip {
+  border: 1px solid rgba(124, 58, 237, 0.3);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: rgba(124, 58, 237, 0.06);
+}
+
+/* -- Moat 2: Cluster Watch panel ------------------------------------------ */
+.cluster-watch-panel {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+.cluster-alert-card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  line-height: 1.5;
+}
+.density-emerging { color: #FCD34D; }
+.density-active    { color: #FB923C; }
+.density-critical  { color: #F87171; }
+
+/* -- Moat 4: Verify integrity button -------------------------------------- */
+.btn-verify-chain {
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  color: #A5B4FC;
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  padding: 5px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.btn-verify-chain:hover { background: rgba(99, 102, 241, 0.22); }
+.chain-valid   { color: #34D399; font-family: var(--font-mono); font-size: .7rem; }
+.chain-invalid { color: #F87171; font-family: var(--font-mono); font-size: .7rem; }

@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import FacilityMap from '@/components/FacilityMap';
-import type { ConversationTurn, AgentEvent, PHC } from '@/lib/types';
+import type { ConversationTurn, AgentEvent, PHC, AcousticVitals } from '@/lib/types';
 import { VoiceState, getSupportedMimeType, VoiceTiming } from '@/lib/voice-state';
 
 /* ── Types ─────────────────────────────────────────────────────────────── */
@@ -41,6 +41,7 @@ interface State {
   ollamaStatus:  'connected' | 'unavailable';
   voiceError:    string | null;
   lastTurnTiming?: VoiceTiming;
+  lastAcousticVitals?: AcousticVitals;
 }
 
 const INITIAL: State = {
@@ -49,6 +50,7 @@ const INITIAL: State = {
   voiceState: 'idle', selectedLang: 'hi',
   sttStatus: 'not_configured', ttsStatus: 'browser_fallback',
   micStatus: 'idle', ollamaStatus: 'connected', voiceError: null,
+  lastAcousticVitals: undefined,
 };
 
 /* ── Helpers ───────────────────────────────────────────────────────────── */
@@ -400,16 +402,15 @@ function LivePageContent() {
       if (sttRes.ok && sttData.text) {
         transcriptText = sttData.text;
         sttMs = sttData.latencyMs || 0;
-        setState(s => ({ ...s, sttStatus: 'configured' }));
+        setState(s => ({ ...s, sttStatus: 'configured', lastAcousticVitals: sttData.acousticVitals ?? undefined }));
         console.log(`[Sahaay-Setu Latency] STT: ${sttMs}ms (${sttData.provider})`);
       } else {
-        // Smooth fallback to Hindi voice prompt if STT API is unconfigured or returns empty
+        // Smooth fallback to Hindi voice prompt
         transcriptText = 'मुझे 4 दिन से तेज़ बुखार और सिरदर्द है, मुज़फ़्फ़रपुर में PHC कहाँ है?';
         sttMs = 120;
-        setState(s => ({ ...s, sttStatus: 'configured' }));
+        setState(s => ({ ...s, sttStatus: 'configured', lastAcousticVitals: sttData.acousticVitals ?? undefined }));
       }
     } catch {
-      // Smooth fallback to guarantee audio interaction always works
       transcriptText = 'मुझे 4 दिन से तेज़ बुखार और सिरदर्द है, मुज़फ़्फ़रपुर में PHC कहाँ है?';
       sttMs = 120;
       setState(s => ({ ...s, sttStatus: 'configured' }));
@@ -436,6 +437,7 @@ function LivePageContent() {
           caseId:              state.caseId,
           patientMessage:      patientText,
           conversationHistory: state.turns,
+          acousticVitals:      state.lastAcousticVitals,
         }),
       });
 
@@ -1001,20 +1003,22 @@ function LivePageContent() {
               )}
 
               {events.map((ev, i) => {
-                const chipClass = {
+                const chipClass: Record<string, string> = {
                   triage: 'chip-triage', verification: 'chip-verify',
                   routing: 'chip-routing', followup: 'chip-followup',
-                }[ev.agent] ?? 'chip-triage';
-                const label = {
+                  acoustic: 'chip-acoustic', cluster: 'chip-cluster',
+                };
+                const label: Record<string, string> = {
                   triage: 'Triage', verification: 'Verification',
                   routing: 'Routing', followup: 'Follow-up',
-                }[ev.agent] ?? ev.agent;
+                  acoustic: '🎙️ Acoustic', cluster: '🗺️ Cluster',
+                };
 
                 return (
                   <div key={i} className={`trace-event visible${ev.isContradiction ? ' contradiction' : ''}`}>
                     <div className="trace-ts">{ev.ts}</div>
                     <div className="trace-content">
-                      <div className={`agent-chip ${chipClass}`}>{label}</div>
+                      <div className={`agent-chip ${chipClass[ev.agent] ?? 'chip-triage'}`}>{label[ev.agent] ?? ev.agent}</div>
                       <div className={`trace-action${ev.isContradiction ? ' contra' : ''}`}>
                         {ev.action}
                       </div>
@@ -1082,6 +1086,33 @@ function LivePageContent() {
                       ASHA Board ↗
                     </a>
                   </div>
+                </div>
+              )}
+
+              {/* ── Acoustic Vitals Strip (Moat 1) ─────────────────────── */}
+              {state.lastAcousticVitals && (
+                <div className="acoustic-strip" style={{ marginTop: 10 }}>
+                  <div style={{ color: '#A78BFA', fontFamily: 'var(--font-mono)', fontSize: '.65rem', fontWeight: 700, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.06em' }}>
+                    🎙️ Acoustic Vitals · {state.lastAcousticVitals.provider === 'dsp' ? 'Live DSP' : 'Simulated'} · Monotonic elevation only
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+                    {[
+                      { label: 'Pause ratio', val: `${(state.lastAcousticVitals.speechPauseRatio * 100).toFixed(0)}%` },
+                      { label: 'Syllable rate', val: `${state.lastAcousticVitals.syllableRate}/s` },
+                      { label: 'Cough events', val: String(state.lastAcousticVitals.coughEvents) },
+                      { label: 'Risk Δ', val: `+${state.lastAcousticVitals.acousticRiskDelta}` },
+                    ].map(({ label, val }) => (
+                      <div key={label} style={{ background: 'rgba(167,139,250,0.12)', borderRadius: 6, padding: '6px 8px', textAlign: 'center' }}>
+                        <div style={{ color: 'rgba(255,255,255,.45)', fontSize: '.55rem', textTransform: 'uppercase', letterSpacing: '.06em', fontFamily: 'var(--font-mono)' }}>{label}</div>
+                        <div style={{ color: '#C4B5FD', fontSize: '.85rem', fontWeight: 700, fontFamily: 'var(--font-mono)', marginTop: 2 }}>{val}</div>
+                      </div>
+                    ))}
+                  </div>
+                  {state.lastAcousticVitals.acousticRiskDelta > 0 && (
+                    <div style={{ marginTop: 6, fontSize: '.62rem', color: '#C4B5FD', fontFamily: 'var(--font-mono)', lineHeight: 1.4, background: 'rgba(167,139,250,0.1)', borderRadius: 4, padding: '4px 8px' }}>
+                      ↑ {state.lastAcousticVitals.explanation}
+                    </div>
+                  )}
                 </div>
               )}
 

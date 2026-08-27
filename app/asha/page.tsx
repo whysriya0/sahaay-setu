@@ -6,7 +6,8 @@
 
 import { useEffect, useReducer, useCallback, useState } from 'react';
 import Navbar from '@/components/Navbar';
-import type { Case } from '@/lib/types';
+import type { Case, ClusterAlert } from '@/lib/types';
+
 
 /* ── State ─────────────────────────────────────────────────────────────── */
 type Filter = 'all' | 'urgent' | 'moderate' | 'routine';
@@ -59,8 +60,9 @@ function callbackStr(h: number) {
 /* ── Component ─────────────────────────────────────────────────────────── */
 export default function AshaPage() {
   const [s, dispatch] = useReducer(reducer, INIT);
+  const [clusters, setClusters] = useState<ClusterAlert[]>([]);
 
-  /* Fetch cases */
+  /* Fetch cases & clusters */
   const fetchCases = useCallback(async () => {
     dispatch({ type: 'SET_LOADING', loading: true });
     try {
@@ -71,6 +73,16 @@ export default function AshaPage() {
     } catch (err) {
       dispatch({ type: 'SET_ERROR', error: err instanceof Error ? err.message : 'Failed to load cases' });
     }
+  }, []);
+
+  const fetchClusters = useCallback(async () => {
+    try {
+      const res = await fetch('/api/clusters');
+      if (res.ok) {
+        const data = await res.json();
+        setClusters(data.clusters || []);
+      }
+    } catch {}
   }, []);
 
   /* Live clock */
@@ -86,7 +98,11 @@ export default function AshaPage() {
     return () => clearInterval(id);
   }, []);
 
-  useEffect(() => { fetchCases(); }, [fetchCases]);
+  useEffect(() => {
+    fetchCases();
+    fetchClusters();
+  }, [fetchCases, fetchClusters]);
+
 
   /* Filtered and Urgency-Sorted cases — review-overdue cases float to top within urgency */
   const urgencyWeight: Record<string, number> = { urgent: 0, moderate: 1, routine: 2 };
@@ -160,6 +176,44 @@ export default function AshaPage() {
         }}>
           <span>🔒 <strong>Demo Access:</strong> ASHA Worker Auth Gate Bypassed for Review · Production Enforces ABDM Health Worker OAuth 2.0 (DPDP Act Sensitive Health Data Compliant)</span>
         </div>
+
+        {/* ── Moat 2: Cluster Watch Outbreak Radar Panel ───────────────────── */}
+        {clusters.length > 0 && (
+          <div className="cluster-watch-panel fade-up visible">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-mono)', fontSize: '.78rem', fontWeight: 700, color: '#F59E0B' }}>
+                <span>🗺️ CLUSTER WATCH</span>
+                <span style={{ fontSize: '.65rem', background: 'rgba(245,158,11,0.2)', color: '#FCD34D', padding: '2px 6px', borderRadius: 4 }}>
+                  {clusters.length} active cluster{clusters.length !== 1 ? 's' : ''} detected
+                </span>
+              </div>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '.62rem', color: 'rgba(255,255,255,.4)' }}>
+                DBSCAN (5km / 7d) · Signal for ASHA investigation
+              </span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10 }}>
+              {clusters.map((c, i) => (
+                <div key={i} className="cluster-alert-card">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                    <span style={{ fontWeight: 700, color: '#FCD34D' }}>{c.dominantSymptom}</span>
+                    <span className={`density-${c.density}`} style={{ fontSize: '.62rem', textTransform: 'uppercase', fontWeight: 700 }}>
+                      {c.density} ({c.caseCount} cases)
+                    </span>
+                  </div>
+                  <div style={{ color: 'rgba(255,255,255,.6)', fontSize: '.65rem' }}>
+                    Centroid: {c.centroidLat}, {c.centroidLng} · R={c.radiusKm}km · {c.daySpan.toFixed(0)}d span
+                  </div>
+                  {c.nearestVillage && (
+                    <div style={{ color: 'rgba(245,158,11,.8)', fontSize: '.62rem', marginTop: 2 }}>
+                      📍 Nearest hamlet: {c.nearestVillage}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
 
         {/* Header */}
         <div className="dash-header fade-up visible">
@@ -328,8 +382,25 @@ function CaseCard({ caseData: c, expanded, onToggle, onRefresh }: {
   onRefresh?: () => void;
 }) {
   const [submitting, setSubmitting] = useState(false);
+  const [verifyState, setVerifyState] = useState<{ verifying: boolean; msg: string | null; valid: boolean | null }>({
+    verifying: false, msg: null, valid: null
+  });
+
+  const handleVerifyChain = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (verifyState.verifying) return;
+    setVerifyState({ verifying: true, msg: null, valid: null });
+    try {
+      const res = await fetch(`/api/cases/${c.id}/verify`);
+      const data = await res.json();
+      setVerifyState({ verifying: false, msg: data.message || 'Verified', valid: data.valid });
+    } catch {
+      setVerifyState({ verifying: false, msg: 'Verification failed', valid: false });
+    }
+  };
 
   const handleReviewAction = async (e: React.MouseEvent, action: 'review' | 'reopen') => {
+
     e.stopPropagation();
     if (submitting) return;
     setSubmitting(true);
@@ -508,9 +579,23 @@ function CaseCard({ caseData: c, expanded, onToggle, onRefresh }: {
                 style={{
                   fontFamily: 'var(--font-mono)', fontSize: '.68rem',
                   color: 'var(--ink-40)', textDecoration: 'none',
+                  marginRight: 12,
                 }}
               >↓ Export Text</a>
+              <button
+                className="btn-verify-chain"
+                onClick={handleVerifyChain}
+                disabled={verifyState.verifying}
+              >
+                {verifyState.verifying ? 'Verifying…' : '🔐 Verify Integrity'}
+              </button>
+              {verifyState.msg && (
+                <span className={verifyState.valid ? 'chain-valid' : 'chain-invalid'} style={{ marginLeft: 10 }}>
+                  {verifyState.msg}
+                </span>
+              )}
             </div>
+
           </div>
           <div>
             <div className="expand-col-title">Agent Trace Excerpt</div>

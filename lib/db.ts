@@ -109,18 +109,44 @@ function initSchema(db: Database.Database) {
   if (!caseColNames.includes('total_latency_ms')) db.exec('ALTER TABLE cases ADD COLUMN total_latency_ms INTEGER');
   if (!caseColNames.includes('is_demo_seed')) db.exec('ALTER TABLE cases ADD COLUMN is_demo_seed INTEGER DEFAULT 0');
 
-  // Audit event log table
+  // Audit event log table + hash-chain column (Moat 4)
   db.exec(`
     CREATE TABLE IF NOT EXISTS case_events (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
       case_id     TEXT NOT NULL,
       event_type  TEXT NOT NULL,
       payload     TEXT DEFAULT '{}',
+      event_hash  TEXT,
       created_at  TEXT DEFAULT (datetime('now'))
     );
     CREATE INDEX IF NOT EXISTS idx_case_events_case_id ON case_events(case_id);
   `);
+
+  // Safe migration: add event_hash if missing
+  const eventCols = db.prepare('PRAGMA table_info(case_events)').all() as Array<{ name: string }>;
+  if (!eventCols.map(c => c.name).includes('event_hash')) {
+    db.exec('ALTER TABLE case_events ADD COLUMN event_hash TEXT');
+  }
+
+  // Cluster radar table (Moat 2)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS clusters (
+      cluster_id      TEXT PRIMARY KEY,
+      centroid_lat    REAL NOT NULL,
+      centroid_lng    REAL NOT NULL,
+      radius_km       REAL NOT NULL,
+      case_count      INTEGER NOT NULL,
+      dominant_symptom TEXT NOT NULL,
+      day_span        REAL NOT NULL,
+      density         TEXT CHECK(density IN ('emerging','active','critical')) NOT NULL,
+      first_seen_at   TEXT NOT NULL,
+      nearest_village TEXT,
+      case_ids        TEXT DEFAULT '[]',
+      created_at      TEXT DEFAULT (datetime('now'))
+    );
+  `);
 }
+
 
 /* ── PHC Seed Data — 15 Bihar PHCs ─────────────────────────────────────── */
 const PHC_ROWS = [
@@ -686,4 +712,109 @@ export function reopenCase(caseId: string) {
     WHERE id = ?
   `).run(caseId);
   return getCaseById(caseId);
+}
+
+/* ── Cluster Radar — Moat 2 ─────────────────────────────────────────────── */
+import type { ClusterAlert } from './types';
+
+export function getActiveClusters(): ClusterAlert[] {
+  const db = getDb();
+  const cutoff = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+  const rows = db.prepare(`
+    SELECT * FROM clusters WHERE first_seen_at >= ? ORDER BY case_count DESC LIMIT 20
+  `).all(cutoff) as any[];
+
+  return rows.map(r => ({
+    clusterId: r.cluster_id,
+    centroidLat: r.centroid_lat,
+    centroidLng: r.centroid_lng,
+    radiusKm: r.radius_km,
+    caseCount: r.case_count,
+    dominantSymptom: r.dominant_symptom,
+    daySpan: r.day_span,
+    density: r.density as 'emerging' | 'active' | 'critical',
+    firstSeenAt: r.first_seen_at,
+    nearestVillage: r.nearest_village ?? undefined,
+  }));
+}
+
+export function upsertCluster(alert: ClusterAlert, caseIds: string[]): void {
+  const db = getDb();
+  db.prepare(`
+    INSERT OR REPLACE INTO clusters
+      (cluster_id, centroid_lat, centroid_lng, radius_km, case_count, dominant_symptom,
+       day_span, density, first_seen_at, nearest_village, case_ids)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    alert.clusterId, alert.centroidLat, alert.centroidLng, alert.radiusKm,
+    alert.caseCount, alert.dominantSymptom, alert.daySpan, alert.density,
+    alert.firstSeenAt, alert.nearestVillage ?? null, JSON.stringify(caseIds)
+  );
+}
+
+/* ── Hash-Chain Audit Ledger — Moat 4 ───────────────────────────────────── */
+import { createHash } from 'crypto';
+
+const GENESIS_HASH = '0'.repeat(64);
+
+export function appendAuditEvent(
+  caseId: string,
+  eventType: string,
+  payload: object
+): void {
+  const db = getDb();
+  const ts = new Date().toISOString();
+
+  // Get previous hash (or genesis)
+  const prev = db.prepare(`
+    SELECT event_hash FROM case_events
+    WHERE case_id = ? ORDER BY id DESC LIMIT 1
+  `).get(caseId) as { event_hash: string | null } | undefined;
+
+  const prevHash = prev?.event_hash ?? GENESIS_HASH;
+  const payloadStr = JSON.stringify(payload);
+  const hash = createHash('sha256')
+    .update(prevHash + eventType + payloadStr + ts)
+    .digest('hex');
+
+  db.prepare(`
+    INSERT INTO case_events (case_id, event_type, payload, event_hash, created_at)
+    VALUES (?, ?, ?, ?, ?)
+  `).run(caseId, eventType, payloadStr, hash, ts);
+}
+
+export interface ChainVerifyResult {
+  valid: boolean;
+  events: number;
+  brokenAt?: number;
+}
+
+export function verifyChain(caseId: string): ChainVerifyResult {
+  const db = getDb();
+  const events = db.prepare(`
+    SELECT id, event_type, payload, event_hash, created_at
+    FROM case_events WHERE case_id = ? ORDER BY id ASC
+  `).all(caseId) as Array<{
+    id: number;
+    event_type: string;
+    payload: string;
+    event_hash: string;
+    created_at: string;
+  }>;
+
+  if (events.length === 0) return { valid: true, events: 0 };
+
+  let prevHash = GENESIS_HASH;
+  for (let i = 0; i < events.length; i++) {
+    const ev = events[i];
+    const expected = createHash('sha256')
+      .update(prevHash + ev.event_type + ev.payload + ev.created_at)
+      .digest('hex');
+    if (expected !== ev.event_hash) {
+      return { valid: false, events: events.length, brokenAt: i + 1 };
+    }
+    prevHash = ev.event_hash;
+  }
+
+  return { valid: true, events: events.length };
 }
