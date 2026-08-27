@@ -384,9 +384,15 @@ function seedIfEmpty(db: Database.Database) {
     });
 
     insertManyCases(CASE_ROWS);
-    console.log(`[db] Seeded ${CASE_ROWS.length} initial case rows.`);
+    for (const r of CASE_ROWS) {
+      try {
+        appendAuditEvent(r.id, 'CASE_CREATED', { source: 'seed', urgency: r.urgency });
+      } catch {}
+    }
+    console.log(`[db] Seeded ${CASE_ROWS.length} initial case rows and audit chains.`);
   }
 }
+
 
 /* ── Typed query helpers ───────────────────────────────────────────────── */
 export function getAllCases() {
