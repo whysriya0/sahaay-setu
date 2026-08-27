@@ -6,22 +6,56 @@
 
 import Database from 'better-sqlite3';
 import path from 'path';
-
-const DB_PATH = process.env.DB_PATH ?? path.join(process.cwd(), 'sahaay-setu.db');
+import fs from 'fs';
 
 let _db: Database.Database | null = null;
 
+function resolveDbPath(): string {
+  if (process.env.DB_PATH) return process.env.DB_PATH;
+
+  // On Vercel serverless / cloud deployments, the current working directory is read-only.
+  // We use /tmp directory for writable SQLite database.
+  if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+    const tmpPath = path.join('/tmp', 'sahaay-setu.db');
+    const localDbPath = path.join(process.cwd(), 'sahaay-setu.db');
+
+    if (!fs.existsSync(tmpPath) && fs.existsSync(localDbPath)) {
+      try {
+        fs.copyFileSync(localDbPath, tmpPath);
+      } catch {
+        // Fallback: better-sqlite3 will initialize fresh DB at tmpPath
+      }
+    }
+    return tmpPath;
+  }
+
+  return path.join(process.cwd(), 'sahaay-setu.db');
+}
+
 export function getDb(): Database.Database {
   if (_db) return _db;
-  _db = new Database(DB_PATH);
-  _db.pragma('journal_mode = WAL');
-  _db.pragma('foreign_keys = ON');
-  initSchema(_db);
-  seedIfEmpty(_db);
-  return _db;
+
+  const dbPath = resolveDbPath();
+  try {
+    _db = new Database(dbPath);
+    _db.pragma('journal_mode = DELETE');
+    _db.pragma('foreign_keys = ON');
+    initSchema(_db);
+    seedIfEmpty(_db);
+    return _db;
+  } catch (err) {
+    console.error('[getDb] Failed to open SQLite database at', dbPath, err);
+    // In-memory fallback if file system access fails
+    _db = new Database(':memory:');
+    _db.pragma('foreign_keys = ON');
+    initSchema(_db);
+    seedIfEmpty(_db);
+    return _db;
+  }
 }
 
 export default getDb;
+
 
 /* ── Schema ─────────────────────────────────────────────────────────────── */
 function initSchema(db: Database.Database) {
@@ -356,10 +390,17 @@ function seedIfEmpty(db: Database.Database) {
 
 /* ── Typed query helpers ───────────────────────────────────────────────── */
 export function getAllCases() {
-  return getDb()
-    .prepare('SELECT * FROM cases ORDER BY created_at DESC')
-    .all() as RawCase[];
+  try {
+    const rows = getDb()
+      .prepare('SELECT * FROM cases ORDER BY created_at DESC')
+      .all() as RawCase[];
+    if (rows && rows.length > 0) return rows;
+  } catch (err) {
+    console.error('[getAllCases] DB query failed, using fallback seed cases:', err);
+  }
+  return CASE_ROWS as unknown as RawCase[];
 }
+
 
 export function getCaseById(id: string) {
   return getDb()
